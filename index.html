@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tel Aviv</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #121214;
+            color: #e1e1e6;
+            height: 100dvh; /* Využívá dynamickou výšku podle mobilní klávesnice */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- PŘIHLÁŠENÍ (BRÁNA) --- */
+        #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #121214;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 999;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 360px;
+            background-color: #1a1a1e;
+            border: 1px solid #29292e;
+            border-radius: 16px;
+            padding: 30px 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+
+        .login-card h1 {
+            color: #00adb5;
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .login-card p {
+            color: #7c7c8a;
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: #7c7c8a;
+            margin-bottom: 6px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #29292e;
+            border-radius: 10px;
+            background-color: #202024;
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .login-card input#login-key {
+            color: #ff577f;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            background-color: #00adb5;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .login-card button:active {
+            background-color: #008c95;
+        }
+
+        /* --- OBRAZOVKA CHATU --- */
+        #chat-screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        header {
+            background-color: #1a1a1e;
+            padding: 14px 16px;
+            border-bottom: 1px solid #29292e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 1.1rem;
+            color: #00adb5;
+            font-weight: 700;
+        }
+
+        .user-badge {
+            font-size: 0.85rem;
+            background-color: #202024;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid #29292e;
+        }
+
+        .user-badge span {
+            color: #ffde59;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #7c7c8a;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Box pro zprávy */
+        #chat-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background-color: #121214;
+        }
+
+        /* Styl bublin a stran */
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            max-width: 85%;
+            align-self: flex-start;
+        }
+
+        .message-wrapper.mine {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .message-meta {
+            font-size: 0.75rem;
+            color: #7c7c8a;
+            margin-bottom: 4px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .username {
+            color: #ffde59;
+            font-weight: bold;
+        }
+
+        .message-body {
+            background-color: #1a1a1e;
+            color: #e1e1e6;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border-top-left-radius: 4px;
+            line-height: 1.4;
+            word-break: break-word;
+            font-size: 0.95rem;
+            border: 1px solid #202024;
+        }
+
+        .message-wrapper.mine .message-body {
+            background-color: #00adb5;
+            color: #ffffff;
+            border-radius: 14px;
+            border-top-right-radius: 4px;
+            border-top-left-radius: 14px;
+            border: none;
+        }
+
+        .mitm-view {
+            font-size: 0.7rem;
+            color: #ff577f;
+            font-family: monospace;
+            margin-top: 4px;
+            background: rgba(255, 87, 127, 0.07);
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 87, 127, 0.15);
+        }
+
+        /* SPODNÍ PANEL S TEXTOVÝM POLEM */
+        .input-container {
+            background-color: #1a1a1e;
+            padding: 12px 16px;
+            border-top: 1px solid #29292e;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 12px 14px;
+            border: 1px solid #29292e;
+            border-radius: 10px;
+            background-color: #202024;
+            color: #e1e1e6;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        #send-btn {
+            background-color: #00adb5;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 18px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #send-btn:active {
+            background-color: #008c95;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00adb5;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h1>Aviv chat</h1>
+            <p>chat zidovske rozvetky</p>
+
+            <div class="input-group">
+                <label for="login-username">Vaše jméno / Přezdívka</label>
+                <input type="text" id="login-username" placeholder="Zadejte jméno..." maxlength="10" autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label for="login-key">Šifrovací klíč (Heslo)</label>
+                <input type="text" id="login-key" placeholder="Tajné heslo místnosti..." value="MojeBezpecneHeslo123" autocomplete="off">
+            </div>
+
+            <button id="enter-btn">Vstoupit do chatu</button>
+        </div>
+    </div>
+
+    <div id="chat-screen">
+        <header>
+            <h2>Aviv Chat</h2>
+            <div class="user-badge">Přezdívka: <span id="active-user-display">...</span></div>
+            <button class="logout-btn" id="logout-btn">Odhlásit</button>
+        </header>
+
+        <div id="chat-box"></div>
+
+        <div class="input-container">
+            <input type="text" id="message-input" placeholder="Napište šifrovanou zprávu..." autocomplete="off">
+            <button id="send-btn">Odeslat</button>
+        </div>
+    </div>
+
+    <script>
+        const loginScreen = document.getElementById('login-screen');
+        const loginUsername = document.getElementById('login-username');
+        const loginKey = document.getElementById('login-key');
+        const enterBtn = document.getElementById('enter-btn');
+
+        const chatScreen = document.getElementById('chat-screen');
+        const chatBox = document.getElementById('chat-box');
+        const activeUserDisplay = document.getElementById('active-user-display');
+        const logoutBtn = document.getElementById('logout-btn');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        const MAX_ROWS = 40;
+        let chatHistory = [];
+
+        let currentMyName = "";
+        let currentSecretKey = "";
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedName = localStorage.getItem('chat_username');
+            const savedKey = localStorage.getItem('chat_secret_key');
+
+            if (savedName && savedKey) {
+                loginUser(savedName, savedKey);
+            }
+        });
+
+        function loginUser(name, key) {
+            currentMyName = name;
+            currentSecretKey = key;
+
+            localStorage.setItem('chat_username', name);
+            localStorage.setItem('chat_secret_key', key);
+
+            activeUserDisplay.textContent = name;
+
+            loginScreen.style.display = 'none';
+            chatScreen.style.display = 'flex';
+
+            const savedHistory = localStorage.getItem('chat_history_data');
+            chatHistory = savedHistory ? JSON.parse(savedHistory) : [];
+            renderAllMessages();
+        }
+
+        enterBtn.addEventListener('click', () => {
+            const name = loginUsername.value.trim();
+            const key = loginKey.value.trim();
+
+            if (name === "" || key === "") {
+                alert("Vyplňte prosím jméno i šifrovací klíč!");
+                return;
+            }
+            loginUser(name, key);
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('chat_username');
+            localStorage.removeItem('chat_secret_key');
+
+            loginScreen.style.display = 'flex';
+            chatScreen.style.display = 'none';
+            loginUsername.value = currentMyName;
+        });
+
+        function xorEncryptDecrypt(input, key) {
+            let output = "";
+            for (let i = 0; i < input.length; i++) {
+                output += String.fromCharCode(input.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+            }
+            return output;
+        }
+
+        function encrypt(text, key) {
+            if(!key) return text;
+            return btoa(unescape(encodeURIComponent(xorEncryptDecrypt(text, key))));
+        }
+
+        function decrypt(base64Text, key) {
+            if(!key) return base64Text;
+            try {
+                return xorEncryptDecrypt(decodeURIComponent(escape(atob(base64Text))), key);
+            } catch (e) {
+                return "[Chyba dešifrování]";
+            }
+        }
+
+        function escapeHTML(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function renderAllMessages() {
+            chatBox.innerHTML = '';
+
+            chatHistory.forEach(msg => {
+                const decryptedMessage = decrypt(msg.cipher, currentSecretKey);
+                const isMine = (msg.user === currentMyName);
+
+                const wrapper = document.createElement('div');
+                wrapper.className = `message-wrapper ${isMine ? 'mine' : ''}`;
+
+                wrapper.innerHTML = `
+                    <div class="message-meta">
+                        <span class="username">${escapeHTML(msg.user)}</span>
+                        <span>${msg.time}</span>
+                    </div>
+                    <div class="message-body">${escapeHTML(decryptedMessage)}</div>
+                    <div class="mitm-view">DM: ${msg.cipher}</div>
+                `;
+                chatBox.appendChild(wrapper);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendMessage() {
+            const messageText = messageInput.value.trim();
+            if (messageText === '') return;
+
+            const encryptedMessage = encrypt(messageText, currentSecretKey);
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            chatHistory.push({
+                user: currentMyName,
+                time: timeStr,
+                cipher: encryptedMessage
+            });
+
+            if (chatHistory.length > MAX_ROWS) {
+                chatHistory.shift();
+            }
+
+            localStorage.setItem('chat_history_data', JSON.stringify(chatHistory));
+            renderAllMessages();
+            messageInput.value = '';
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+
+</body>
+</html>
